@@ -1,0 +1,205 @@
+
+<style>
+#erd-wrap {
+  background: #000;
+  border-radius: 12px;
+  padding: 24px 16px;
+}
+#erd svg {
+  width: 100%;
+}
+#erd svg text,
+#erd svg .label {
+  fill: #fff !important;
+  color: #fff !important;
+}
+#erd svg path,
+#erd svg line,
+#erd svg polyline,
+#erd svg polygon {
+  stroke: #fff !important;
+}
+#erd svg rect,
+#erd svg .node rect {
+  fill: #111 !important;
+  stroke: #fff !important;
+}
+#erd svg .edgePath path {
+  stroke: #fff !important;
+  fill: none !important;
+}
+</style>
+<div id="erd-wrap"><div id="erd"></div></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"Anthropic Sans", sans-serif',
+  themeVariables: {
+    darkMode: true,
+    fontSize: '13px',
+    fontFamily: '"Anthropic Sans", sans-serif',
+    background: '#000000',
+    mainBkg: '#111111',
+    nodeBorder: '#ffffff',
+    clusterBkg: '#111111',
+    titleColor: '#ffffff',
+    edgeLabelBackground: '#000000',
+    lineColor: '#ffffff',
+    textColor: '#ffffff',
+    primaryColor: '#111111',
+    primaryTextColor: '#ffffff',
+    primaryBorderColor: '#ffffff',
+    secondaryColor: '#111111',
+    tertiaryColor: '#111111',
+    attributeBackgroundColorEven: '#1a1a1a',
+    attributeBackgroundColorOdd: '#111111',
+  },
+});
+
+const diagram = `erDiagram
+  medical_centers {
+    uuid id PK
+    string name
+    string address
+    string contact
+    timestamp created_at
+  }
+  specialties {
+    uuid id PK
+    string name
+    string description
+    timestamp created_at
+  }
+  doctors {
+    uuid id PK
+    uuid center_id FK
+    uuid specialty_id FK
+    string first_name
+    string last_name
+    string email
+    timestamp created_at
+  }
+  absences {
+    uuid id PK
+    uuid doctor_id FK
+    date start_date
+    date end_date
+    string reason
+    timestamp created_at
+  }
+  doctor_schedules {
+    uuid id PK
+    uuid doctor_id FK
+    int day_of_week
+    time start_time
+    time end_time
+    int slot_duration_min
+  }
+  appointments {
+    uuid id PK
+    uuid doctor_id FK
+    string patient_name
+    string patient_email
+    string patient_phone
+    timestamp appointment_datetime
+    string status
+    string notes
+    timestamp created_at
+  }
+  users {
+    uuid id PK
+    string email
+    string hashed_password
+    string role
+    timestamp created_at
+  }
+
+  medical_centers ||--o{ doctors : "affecte"
+  specialties ||--o{ doctors : "qualifie"
+  doctors ||--o{ absences : "a"
+  doctors ||--o{ doctor_schedules : "definit"
+  doctors ||--o{ appointments : "recoit"
+`;
+
+try {
+  const { svg } = await mermaid.render('erd-svg', diagram);
+  document.getElementById('erd').innerHTML = svg;
+
+  const svgEl = document.querySelector('#erd svg');
+  if (svgEl) {
+    svgEl.style.background = '#000';
+
+    // Force all text white
+    svgEl.querySelectorAll('text, tspan').forEach(el => {
+      el.style.fill = '#ffffff';
+      el.setAttribute('fill', '#ffffff');
+    });
+
+    // Force all strokes white
+    svgEl.querySelectorAll('path, line, polyline, polygon, rect').forEach(el => {
+      const stroke = el.getAttribute('stroke');
+      if (stroke && stroke !== 'none') {
+        el.setAttribute('stroke', '#ffffff');
+        el.style.stroke = '#ffffff';
+      }
+    });
+
+    // Entity rects: dark fill, white border
+    svgEl.querySelectorAll('.node rect, .node path, rect').forEach(el => {
+      const fill = el.getAttribute('fill');
+      if (fill && fill !== 'none') {
+        el.setAttribute('fill', '#111111');
+        el.style.fill = '#111111';
+      }
+      el.setAttribute('stroke', '#ffffff');
+      el.style.stroke = '#ffffff';
+    });
+
+    // Attribute row alternating backgrounds
+    svgEl.querySelectorAll('.row-rect-odd rect, .row-rect-odd path').forEach(el => {
+      el.setAttribute('fill', '#1a1a1a');
+      el.style.fill = '#1a1a1a';
+      el.setAttribute('stroke', 'none');
+    });
+    svgEl.querySelectorAll('.row-rect-even rect, .row-rect-even path').forEach(el => {
+      el.setAttribute('fill', '#111111');
+      el.style.fill = '#111111';
+      el.setAttribute('stroke', 'none');
+    });
+
+    // Round entity corners
+    svgEl.querySelectorAll('.node').forEach(node => {
+      const firstPath = node.querySelector('path[d]');
+      if (!firstPath) return;
+      const d = firstPath.getAttribute('d');
+      const nums = d.match(/-?[\d.]+/g)?.map(Number);
+      if (!nums || nums.length < 8) return;
+      const xs = [nums[0], nums[2], nums[4], nums[6]];
+      const ys = [nums[1], nums[3], nums[5], nums[7]];
+      const x = Math.min(...xs), y = Math.min(...ys);
+      const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', x); rect.setAttribute('y', y);
+      rect.setAttribute('width', w); rect.setAttribute('height', h);
+      rect.setAttribute('rx', '8');
+      rect.setAttribute('fill', '#111111');
+      rect.setAttribute('stroke', '#ffffff');
+      rect.setAttribute('stroke-width', '1');
+      firstPath.replaceWith(rect);
+    });
+
+    // Relation labels background
+    svgEl.querySelectorAll('.edgeLabel rect, .edgeLabel foreignObject').forEach(el => {
+      if (el.tagName === 'rect') {
+        el.setAttribute('fill', '#000000');
+        el.style.fill = '#000000';
+      }
+    });
+  }
+} catch(e) {
+  document.getElementById('erd').innerHTML = '<p style="color:#f88;padding:8px">Erreur : ' + e.message + '</p>';
+}
+</script>
