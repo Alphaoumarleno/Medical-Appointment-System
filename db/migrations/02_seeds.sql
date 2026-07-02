@@ -110,12 +110,12 @@ INSERT INTO absences (doctor_id, start_date, end_date, reason, notes) VALUES
 INSERT INTO users (id, email, hashed_password, full_name, role) VALUES
     ('44444444-0000-0000-0000-000000000001',
         'admin@medical-app.fr',
-        '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj6g7VQkRCVC',
+        '$2b$12$IbJVSzmkvNEEcHbcTfYyY.2uw8u68ZEGTrf9TjpA7MomYECf8SC.C',
         'Admin Système',
         'admin'),
     ('44444444-0000-0000-0000-000000000002',
         'patient@example.fr',
-        '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj6g7VQkRCVC',
+        '$2b$12$IbJVSzmkvNEEcHbcTfYyY.2uw8u68ZEGTrf9TjpA7MomYECf8SC.C',
         'Jean Dupuis',
         'patient');
 
@@ -140,3 +140,4 @@ INSERT INTO appointments (doctor_id, patient_name, patient_email, patient_phone,
         'Marc Tissot', 'marc.tissot@email.fr', '06 55 44 33 22',
         CURRENT_TIMESTAMP + INTERVAL '5 days' + INTERVAL '8 hours',
         'pending');
+
